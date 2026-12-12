@@ -1,0 +1,50 @@
+erDiagram
+    fact_set_parts ||--o{ dim_set : set_key
+    fact_set_parts ||--o{ dim_part : part_key
+    fact_set_parts ||--o{ dim_color : color_key
+    fact_set_parts ||--o{ dim_date : date_key
+
+    dim_set {
+        int set_key PK
+        string set_num
+        string set_name
+        int release_year
+        int num_parts
+        string img_url
+        string theme_name
+        string theme_parent
+        string theme_root
+    }
+
+    dim_part {
+        int part_key PK
+        string part_num
+        string part_name
+        string category_name
+        string part_material
+    }
+
+    dim_color {
+        int color_key PK
+        int color_id
+        string color_name
+        string rgb_hex
+        boolean is_transparent
+    }
+
+    dim_date {
+        int date_key PK
+        int year
+        int decade
+        string decade_name
+        string era
+    }
+
+    fact_set_parts {
+        int set_key FK
+        int part_key FK
+        int color_key FK
+        int date_key FK
+        int quantity
+        boolean is_spare
+    }

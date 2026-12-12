@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Section 7: Semantic Link Quick Reference</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            line-height: 1.6;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+            color: #333;
+            background-color: #fafafa;
+        }
+        h1 { color: #1a1a2e; border-bottom: 3px solid #4361ee; padding-bottom: 0.5rem; }
+        h2 { color: #16213e; margin-top: 2rem; border-bottom: 1px solid #ddd; padding-bottom: 0.3rem; }
+        h3 { color: #1a1a2e; }
+        pre {
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.9rem;
+        }
+        code {
+            background-color: #e8e8e8;
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+        pre code {
+            background-color: transparent;
+            padding: 0;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 1rem 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 0.75rem;
+            text-align: left;
+        }
+        th {
+            background-color: #4361ee;
+            color: white;
+        }
+        tr:nth-child(even) { background-color: #f8f9fa; }
+        tr:hover { background-color: #e9ecef; }
+        hr { border: none; border-top: 1px solid #ddd; margin: 2rem 0; }
+        a { color: #4361ee; }
+        .emoji { font-style: normal; }
+        ul, ol { padding-left: 1.5rem; }
+        li { margin-bottom: 0.5rem; }
+    </style>
+</head>
+<body>
+    <h1>Section 7: Semantic Link Quick Reference</h1>
+
+    <h2>What is Semantic Link?</h2>
+    <p><strong>sempy</strong> bridges the gap between Lakehouse (Spark/Delta) and Semantic Models (Power BI):</p>
+    <pre><code>┌─────────────────┐         ┌─────────────────┐
+│   Lakehouse     │◄──────►│  Semantic Model │
+│   (Delta/Spark) │  sempy │  (Power BI)     │
+└─────────────────┘         └─────────────────┘</code></pre>
+
+    <h2>Import</h2>
+    <pre><code class="language-python">import sempy.fabric as fabric</code></pre>
+
+    <hr>
+
+    <h2>Core Functions</h2>
+
+    <h3>Discovery</h3>
+    <pre><code class="language-python"># List semantic models in workspace
+datasets = fabric.list_datasets()
+
+# List workspaces
+workspaces = fabric.list_workspaces()</code></pre>
+
+    <h3>Explore Model Structure</h3>
+    <pre><code class="language-python"># Tables in model
+tables = fabric.list_tables(dataset="MyModel")
+
+# Columns
+columns = fabric.list_columns(dataset="MyModel")
+
+# Measures (DAX!)
+measures = fabric.list_measures(dataset="MyModel")
+
+# Relationships
+relationships = fabric.list_relationships(dataset="MyModel")</code></pre>
+
+    <h3>Read Data</h3>
+    <pre><code class="language-python"># Read entire table (returns pandas DataFrame)
+df = fabric.read_table(dataset="MyModel", table="Sales")
+
+# ⚠️ Warning: Don't use for large tables!
+# Use evaluate_dax() with aggregations instead</code></pre>
+
+    <h3>Execute DAX <span class="emoji">🔥</span></h3>
+    <pre><code class="language-python"># Simple query
+result = fabric.evaluate_dax(
+    dataset="MyModel",
+    dax_string="""
+    EVALUATE
+    SUMMARIZECOLUMNS(
+        'Date'[Year],
+        "Total Sales", [Total Sales]
+    )
+    """
+)
+
+# Use existing measures!
+result = fabric.evaluate_dax(
+    dataset="MyModel",
+    dax_string="""
+    EVALUATE
+    SUMMARIZECOLUMNS(
+        dim_set[theme_root],
+        "Parts", [Total Parts],
+        "Spare %", [Spare Parts %]
+    )
+    """
+)</code></pre>
+
+    <h3>Dynamic Measures (DEFINE)</h3>
+    <pre><code class="language-python"># Create measures inline without modifying the model
+result = fabric.evaluate_dax(
+    dataset="MyModel",
+    dax_string="""
+    DEFINE
+        MEASURE fact_set_parts[YoY Growth] = 
+            DIVIDE(
+                [Total Parts] - CALCULATE([Total Parts], DATEADD('Date'[Date], -1, YEAR)),
+                CALCULATE([Total Parts], DATEADD('Date'[Date], -1, YEAR))
+            )
+    EVALUATE
+    SUMMARIZECOLUMNS(
+        'Date'[Year],
+        "Total Parts", [Total Parts],
+        "YoY Growth", [YoY Growth]
+    )
+    """
+)</code></pre>
+
+    <h3>Refresh Model</h3>
+    <pre><code class="language-python"># Trigger refresh
+fabric.refresh_dataset(dataset="MyModel")
+
+# Refresh specific tables
+fabric.refresh_dataset(dataset="MyModel", tables=["Sales", "Products"])</code></pre>
+
+    <hr>
+
+    <h2>The Hybrid Approach (Recommended)</h2>
+
+    <table>
+        <thead>
+            <tr><th>Step</th><th>Method</th><th>Why</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>Create model + select tables</td><td><strong>Power BI UI</strong></td><td>Schema-enabled lakehouses not yet supported in sempy_labs</td></tr>
+            <tr><td>Add relationships</td><td><strong>Python (TOM)</strong></td><td>Scriptable, repeatable, version-controllable</td></tr>
+            <tr><td>Add measures</td><td><strong>Python (TOM)</strong></td><td>Scriptable, repeatable, version-controllable</td></tr>
+            <tr><td>Query with DAX</td><td><strong>Python (sempy)</strong></td><td>Data validation, analytics in notebooks</td></tr>
+        </tbody>
+    </table>
+
+    <h3>Workflow</h3>
+    <ol>
+        <li><strong>Create model via UI</strong> (select tables from lakehouse)</li>
+        <li><strong>Refresh the model</strong> ← Essential for relationships!</li>
+        <li><strong>Add relationships via Python</strong> (<code>tom.add_relationship()</code>)</li>
+        <li><strong>Add measures via Python</strong> (<code>tom.add_measure()</code>)</li>
+        <li><strong>Query with DAX</strong> (<code>fabric.evaluate_dax()</code>)</li>
+        <li><strong>Validate</strong> (compare Spark vs DAX results)</li>
+    </ol>
+
+    <hr>
+
+    <h2>Validation Pattern</h2>
+    <pre><code class="language-python">def validate_metric(metric_name, spark_value, dax_value, tolerance=0.01):
+    """Compare Spark vs DAX results"""
+    diff = abs(spark_value - dax_value)
+    pct_diff = diff / dax_value if dax_value != 0 else 0
+    
+    status = "✓ PASS" if pct_diff &lt;= tolerance else "✗ FAIL"
+    print(f"{metric_name}: {status}")
+    print(f"  Spark: {spark_value:,.0f}")
+    print(f"  DAX:   {dax_value:,.0f}")
+    print(f"  Diff:  {pct_diff:.2%}")
+    
+    return pct_diff &lt;= tolerance</code></pre>
+
+    <hr>
+
+    <h2>Common DAX Patterns for sempy</h2>
+
+    <h3>TOPN</h3>
+    <pre><code class="language-python">"""
+EVALUATE
+TOPN(10, SUMMARIZECOLUMNS(dim_color[color_name], "Total", [Total Parts]), [Total], DESC)
+"""</code></pre>
+
+    <h3>With Filters</h3>
+    <pre><code class="language-python">"""
+EVALUATE
+CALCULATETABLE(
+    SUMMARIZECOLUMNS(dim_set[theme_root], "Parts", [Total Parts]),
+    dim_date[year] &gt;= 2020
+)
+"""</code></pre>
+
+    <h3>Measure Reuse</h3>
+    <pre><code class="language-python">"""
+EVALUATE
+SUMMARIZECOLUMNS(
+    dim_date[decade_name],
+    "Parts", [Total Parts],
+    "Spare", [Spare Parts],
+    "Spare %", [Spare Parts %],
+    "Avg Parts", [Avg Parts per Set]
+)
+"""</code></pre>
+
+    <hr>
+
+    <h2>Troubleshooting</h2>
+    <table>
+        <thead>
+            <tr><th>Issue</th><th>Cause</th><th>Solution</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><code>Dataset not found</code></td><td>Wrong name or no access</td><td>Check <code>list_datasets()</code></td></tr>
+            <tr><td><code>Timeout</code></td><td>Large query</td><td>Use aggregations, add filters</td></tr>
+            <tr><td><code>Memory error</code></td><td><code>read_table()</code> on big table</td><td>Use Spark instead</td></tr>
+            <tr><td><code>DAX syntax error</code></td><td>Invalid DAX</td><td>Test in Power BI first</td></tr>
+            <tr><td>Numbers don't match</td><td>Model not refreshed</td><td>Call <code>refresh_dataset()</code></td></tr>
+        </tbody>
+    </table>
+
+    <hr>
+
+    <h2>Best Practices</h2>
+    <ol>
+        <li><strong>Use <code>evaluate_dax()</code> for aggregations</strong> - Don't pull raw data then aggregate in Python</li>
+        <li><strong>Leverage existing measures</strong> - Don't rewrite business logic</li>
+        <li><strong>Validate after ETL</strong> - Compare lakehouse totals with semantic model</li>
+        <li><strong>Small tables only for <code>read_table()</code></strong> - Dimensions yes, facts no</li>
+        <li><strong>Test DAX in Power BI first</strong> - Easier to debug there</li>
+    </ol>
+
+    <hr>
+
+    <h2>Links</h2>
+    <ul>
+        <li><a href="https://learn.microsoft.com/en-us/fabric/data-science/semantic-link-overview">Semantic Link Documentation</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/python/api/semantic-link/overview-semantic-link">sempy API Reference</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/dax/">DAX Reference</a></li>
+    </ul>
+</body>
+</html>

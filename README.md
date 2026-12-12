@@ -6,6 +6,7 @@ Sessions mit Unterlagen sind in der Agenda verlinkt (📁) und haben jeweils ein
 
 ## Sessions mit Material
 
+- [Data Wrangling with Python - the Fabric way](./2026-10-14_Data-Wrangling-with-Python/) – Tom Martens, Tillmann Eitelberg
 - [Understanding DAX Pillars](./2026-10-14_Understanding-DAX-Pillars/) – Francesco Bergamaschi
 - [The Newsflash from FabCon Barcelona](./2026-10-15_Newsflash-FabCon-Barcelona/) – Gabi Münster
 - [When Interoperability Breaks Security: Governance‑Integration Fabric - Snowflake - Databricks](./2026-10-15_When-Interoperability-Breaks-Security/) – Matthias Nohl, Andreas Rederer
@@ -21,7 +22,7 @@ Sessions mit Unterlagen sind in der Agenda verlinkt (📁) und haben jeweils ein
 | Zeit | Raum | Session | Speaker | Format | Sprache | Material |
 |---|---|---|---|---|---|---|
 | 10:00–17:00 | Das Plenum | Planung in Microsoft Fabric | Artur König, Martin Bubenheimer | Full Day Workshop | DE |  |
-| 10:00–17:00 | Die Audiothek | Data Wrangling with Python - the Fabric way | Tom Martens, Tillmann Eitelberg | Full Day Workshop | EN |  |
+| 10:00–17:00 | Die Audiothek | Data Wrangling with Python - the Fabric way | Tom Martens, Tillmann Eitelberg | Full Day Workshop | EN | [📁](./2026-10-14_Data-Wrangling-with-Python/) |
 | 10:00–17:00 | Die Simultanten | Visual Standards in Power BI für Controlling und Finance \| Von Easy über Flexibel bis MacGyver | Michael Tenner, Diana Ackermann | Full Day Workshop | DE |  |
 | 10:00–17:00 | Petit Polygon | Git & Microsoft Fabric: Von Git-Basics zur produktiven Integration | Marisol Steinau, Sebastian Steinau | Full Day Workshop | DE |  |
 | 10:00–17:00 | The Grid | Understanding DAX Pillars | Francesco Bergamaschi | Full Day Workshop | EN | [📁](./2026-10-14_Understanding-DAX-Pillars/) |

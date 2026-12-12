@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VS Code Development Workflows for Fabric</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            line-height: 1.6;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+            color: #333;
+            background-color: #fafafa;
+        }
+        h1 { color: #1a1a2e; border-bottom: 3px solid #4361ee; padding-bottom: 0.5rem; }
+        h2 { color: #16213e; margin-top: 2rem; border-bottom: 1px solid #ddd; padding-bottom: 0.3rem; }
+        h3 { color: #1a1a2e; }
+        pre {
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.9rem;
+        }
+        code {
+            background-color: #e8e8e8;
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+        pre code {
+            background-color: transparent;
+            padding: 0;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 1rem 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 0.75rem;
+            text-align: left;
+        }
+        th {
+            background-color: #4361ee;
+            color: white;
+        }
+        tr:nth-child(even) { background-color: #f8f9fa; }
+        tr:hover { background-color: #e9ecef; }
+        hr { border: none; border-top: 1px solid #ddd; margin: 2rem 0; }
+        a { color: #4361ee; }
+        .warning {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+        }
+        ul, ol { padding-left: 1.5rem; }
+        li { margin-bottom: 0.5rem; }
+        kbd {
+            background-color: #eee;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            padding: 0.1rem 0.4rem;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <h1>VS Code Development Workflows for Fabric</h1>
+    <h2>Reference Guide</h2>
+
+    <hr>
+
+    <h2>Quick Setup Checklist</h2>
+
+    <h3>1. Install VS Code Desktop</h3>
+    <p>Download from <a href="https://code.visualstudio.com/">code.visualstudio.com</a></p>
+
+    <h3>2. Essential Extensions (in order)</h3>
+    <table>
+        <thead>
+            <tr><th>Extension</th><th>Publisher</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><strong>Microsoft Fabric</strong></td><td>Microsoft</td><td>Connect to workspaces, sync notebooks, remote execution</td></tr>
+            <tr><td><strong>Python</strong></td><td>Microsoft</td><td>Python language support, debugging</td></tr>
+            <tr><td><strong>Pylance</strong></td><td>Microsoft</td><td>Fast IntelliSense, type checking</td></tr>
+            <tr><td><strong>Jupyter</strong></td><td>Microsoft</td><td>Notebook experience, cell execution</td></tr>
+        </tbody>
+    </table>
+
+    <h3>3. Sign In</h3>
+    <ul>
+        <li>Open Command Palette (<kbd>Cmd+Shift+P</kbd> / <kbd>Ctrl+Shift+P</kbd>)</li>
+        <li>Type "Azure: Sign In"</li>
+        <li>Use your organizational account (same as Fabric login)</li>
+    </ul>
+
+    <h3>4. Connect to Workspace</h3>
+    <ul>
+        <li>Click the Fabric icon in the Activity Bar (left sidebar)</li>
+        <li>Browse your workspaces</li>
+        <li>Download notebooks to edit locally</li>
+    </ul>
+
+    <hr>
+
+    <h2>Recommended Extensions</h2>
+
+    <h3>Git &amp; Collaboration</h3>
+    <table>
+        <thead>
+            <tr><th>Extension</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><strong>GitLens</strong></td><td>Enhanced Git blame, history, comparisons</td></tr>
+            <tr><td><strong>Git Graph</strong></td><td>Visual branch history</td></tr>
+        </tbody>
+    </table>
+
+    <h3>Code Quality</h3>
+    <table>
+        <thead>
+            <tr><th>Extension</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><strong>Ruff</strong></td><td>Lightning-fast Python linting &amp; formatting</td></tr>
+            <tr><td><strong>indent-rainbow</strong></td><td>Colorizes indentation levels</td></tr>
+            <tr><td><strong>Error Lens</strong></td><td>Shows errors inline</td></tr>
+            <tr><td><strong>YAML</strong></td><td>For pipeline definitions</td></tr>
+        </tbody>
+    </table>
+
+    <h3>AI Coding Assistants (pick one!)</h3>
+    <p><strong>GitHub Copilot</strong></p>
+    <ul>
+        <li>Native VS Code integration</li>
+        <li>Inline ghost-text suggestions</li>
+        <li>Copilot Chat for conversations</li>
+        <li>Also available in Fabric notebooks (preview)</li>
+    </ul>
+
+    <p><strong>Claude</strong></p>
+    <ul>
+        <li>Claude extension for VS Code</li>
+        <li>Claude Code (CLI) for terminal-based agentic coding</li>
+        <li>Reasoning-focused assistance</li>
+    </ul>
+
+    <hr>
+
+    <h2>Git Workflows for Notebooks</h2>
+
+    <h3>The Challenge</h3>
+    <p>Notebooks are JSON files containing:</p>
+    <ul>
+        <li>Your code</li>
+        <li>Cell outputs (DataFrames, charts, print statements)</li>
+        <li>Execution counts</li>
+        <li>Metadata</li>
+    </ul>
+    <p><strong>Problem:</strong> Every run creates "changes" even if code didn't change.</p>
+
+    <h3>Solutions</h3>
+
+    <h4>Option 1: nbstripout (Recommended)</h4>
+    <pre><code class="language-bash"># Install
+pip install nbstripout
+
+# Set up for repo (one-time)
+nbstripout --install
+
+# Now outputs are automatically stripped on commit</code></pre>
+
+    <h4>Option 2: Manual</h4>
+    <p>Before committing:</p>
+    <ul>
+        <li>VS Code: Right-click notebook → "Clear All Outputs"</li>
+        <li>Or use Command Palette: "Notebook: Clear All Cell Outputs"</li>
+    </ul>
+
+    <h4>Option 3: Fabric Git Integration</h4>
+    <ul>
+        <li>Workspace Settings → Git integration</li>
+        <li>Connect to Azure DevOps or GitHub</li>
+        <li>Fabric handles the format conversion</li>
+    </ul>
+
+    <h3>Recommended Workflow</h3>
+    <pre><code>1. Create feature branch
+   git checkout -b feature/add-color-dimension
+
+2. Develop in VS Code
+   - Edit notebooks locally
+   - Run on Fabric Spark via extension
+   - Test and iterate
+
+3. Clean before commit
+   - Clear outputs
+   - Or let nbstripout handle it
+
+4. Commit with meaningful message
+   git add .
+   git commit -m "Add color dimension load with SCD Type 2"
+
+5. Push and create PR
+   git push origin feature/add-color-dimension
+   # Create PR in GitHub/Azure DevOps
+
+6. After merge, sync to Fabric
+   - Pull main to local
+   - Publish via Fabric extension</code></pre>
+
+    <div class="warning">
+        <strong>⚠️ Security Warning</strong><br>
+        Never commit notebooks containing:
+        <ul>
+            <li>Connection strings</li>
+            <li>API keys or tokens</li>
+            <li>PII in sample outputs</li>
+            <li>Passwords or secrets</li>
+        </ul>
+        Use environment variables or Key Vault instead.
+    </div>
+
+    <hr>
+
+    <h2>Keyboard Shortcuts</h2>
+
+    <h3>Essential VS Code Shortcuts</h3>
+    <table>
+        <thead>
+            <tr><th>Action</th><th>Mac</th><th>Windows</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>Command Palette</td><td><kbd>Cmd+Shift+P</kbd></td><td><kbd>Ctrl+Shift+P</kbd></td></tr>
+            <tr><td>Quick Open file</td><td><kbd>Cmd+P</kbd></td><td><kbd>Ctrl+P</kbd></td></tr>
+            <tr><td>Toggle sidebar</td><td><kbd>Cmd+B</kbd></td><td><kbd>Ctrl+B</kbd></td></tr>
+            <tr><td>Search in files</td><td><kbd>Cmd+Shift+F</kbd></td><td><kbd>Ctrl+Shift+F</kbd></td></tr>
+            <tr><td>Go to definition</td><td><kbd>F12</kbd></td><td><kbd>F12</kbd></td></tr>
+            <tr><td>Rename symbol</td><td><kbd>F2</kbd></td><td><kbd>F2</kbd></td></tr>
+            <tr><td>Format document</td><td><kbd>Shift+Option+F</kbd></td><td><kbd>Shift+Alt+F</kbd></td></tr>
+            <tr><td>Toggle terminal</td><td><kbd>Ctrl+`</kbd></td><td><kbd>Ctrl+`</kbd></td></tr>
+        </tbody>
+    </table>
+
+    <h3>Notebook Shortcuts</h3>
+    <table>
+        <thead>
+            <tr><th>Action</th><th>Mac</th><th>Windows</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>Run cell</td><td><kbd>Shift+Enter</kbd></td><td><kbd>Shift+Enter</kbd></td></tr>
+            <tr><td>Run cell, stay</td><td><kbd>Ctrl+Enter</kbd></td><td><kbd>Ctrl+Enter</kbd></td></tr>
+            <tr><td>Add cell below</td><td><kbd>B</kbd> (in command mode)</td><td><kbd>B</kbd></td></tr>
+            <tr><td>Add cell above</td><td><kbd>A</kbd> (in command mode)</td><td><kbd>A</kbd></td></tr>
+            <tr><td>Delete cell</td><td><kbd>DD</kbd> (in command mode)</td><td><kbd>DD</kbd></td></tr>
+            <tr><td>Convert to Markdown</td><td><kbd>M</kbd> (in command mode)</td><td><kbd>M</kbd></td></tr>
+            <tr><td>Convert to Code</td><td><kbd>Y</kbd> (in command mode)</td><td><kbd>Y</kbd></td></tr>
+        </tbody>
+    </table>
+
+    <hr>
+
+    <h2>Browser vs Desktop</h2>
+
+    <h3>vscode.dev / github.dev</h3>
+    <ul>
+        <li><strong>Access:</strong> Just go to vscode.dev or press <kbd>.</kbd> on any GitHub repo</li>
+        <li><strong>Best for:</strong> Quick edits, Chromebook, locked-down machines, PR reviews</li>
+        <li><strong>Limitations:</strong> No terminal, limited extensions, no local execution</li>
+    </ul>
+
+    <h3>VS Code Desktop + Fabric Extension</h3>
+    <ul>
+        <li><strong>Best for:</strong> Daily development, Git workflows, AI assistants, serious work</li>
+        <li><strong>Key advantage:</strong> Edit locally with full VS Code power, execute on Fabric Spark</li>
+    </ul>
+
+    <div class="warning">
+        <strong>⚠️ Data Residency Warning</strong><br>
+        <strong>vscode.dev / github.dev</strong> transmit code through GitHub or Azure DevOps servers (often US-based). For enterprise environments with data residency requirements (GDPR, BaFin, etc.):
+        <ul>
+            <li>Check corporate policy before using for sensitive projects</li>
+            <li>Your IT department may block these services</li>
+            <li>VS Code Desktop keeps code local until you explicitly push</li>
+        </ul>
+    </div>
+
+    <h3>Pro Tip</h3>
+    <p>Press <kbd>.</kbd> (period) on any GitHub repository page to instantly open it in vscode.dev!</p>
+
+    <hr>
+
+    <h2>Troubleshooting</h2>
+
+    <h3>"Can't connect to workspace"</h3>
+    <ol>
+        <li>Check you're signed in: Command Palette → "Azure: Sign In"</li>
+        <li>Verify your account has access to the workspace</li>
+        <li>Try signing out and back in</li>
+    </ol>
+
+    <h3>"Notebook won't run"</h3>
+    <ol>
+        <li>Ensure Fabric extension is connected to a workspace</li>
+        <li>Check you have capacity available (CU credits)</li>
+        <li>Look for errors in the Output panel (View → Output → Microsoft Fabric)</li>
+    </ol>
+
+    <h3>"Git diff shows everything changed"</h3>
+    <p>You probably committed outputs. Solutions:</p>
+    <ol>
+        <li>Install nbstripout: <code>pip install nbstripout &amp;&amp; nbstripout --install</code></li>
+        <li>Clear outputs before commit</li>
+        <li>Add to <code>.gitattributes</code>:</li>
+    </ol>
+    <pre><code>*.ipynb filter=nbstripout</code></pre>
+
+    <h3>"IntelliSense not working"</h3>
+    <ol>
+        <li>Ensure Pylance extension is installed</li>
+        <li>Select the correct Python interpreter (bottom-right of VS Code)</li>
+        <li>For PySpark: You may need a local Spark install for full IntelliSense</li>
+    </ol>
+
+    <hr>
+
+    <h2>Quick Reference: The Development Loop</h2>
+    <pre><code>┌─────────────┐     Run ▶️     ┌─────────────┐
+│             │ ──────────────▶│             │
+│  VS Code    │                │Fabric Spark │
+│  (local)    │◀────────────── │  (cloud)    │
+│             │    Results     │             │
+└─────────────┘                └─────────────┘
+       │
+       │ Publish 📤
+       ▼
+┌─────────────┐
+│   Fabric    │
+│  Workspace  │
+└─────────────┘</code></pre>
+
+    <p><strong>Remember:</strong> You get local editing comfort with cloud execution power!</p>
+
+    <hr>
+
+    <h2>Links</h2>
+    <ul>
+        <li><a href="https://marketplace.visualstudio.com/items?itemName=ms-fabric.fabric">Fabric VS Code Extension</a></li>
+        <li><a href="https://learn.microsoft.com/fabric/cicd/git-integration/intro-to-git-integration">Fabric Git Integration Docs</a></li>
+        <li><a href="https://github.com/kynan/nbstripout">nbstripout</a></li>
+        <li><a href="https://code.visualstudio.com/shortcuts/keyboard-shortcuts-macos.pdf">VS Code Keyboard Shortcuts</a></li>
+    </ul>
+</body>
+</html>

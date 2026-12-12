@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rebrickable Star Schema Design</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            line-height: 1.6;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+            color: #333;
+            background-color: #fafafa;
+        }
+        h1 { color: #1a1a2e; border-bottom: 3px solid #4361ee; padding-bottom: 0.5rem; }
+        h2 { color: #16213e; margin-top: 2rem; border-bottom: 1px solid #ddd; padding-bottom: 0.3rem; }
+        h3 { color: #1a1a2e; }
+        pre {
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.9rem;
+        }
+        code {
+            background-color: #e8e8e8;
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+        pre code {
+            background-color: transparent;
+            padding: 0;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 1rem 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 0.75rem;
+            text-align: left;
+        }
+        th {
+            background-color: #4361ee;
+            color: white;
+        }
+        tr:nth-child(even) { background-color: #f8f9fa; }
+        tr:hover { background-color: #e9ecef; }
+        hr { border: none; border-top: 1px solid #ddd; margin: 2rem 0; }
+        a { color: #4361ee; }
+        .mermaid-placeholder {
+            background-color: #f0f4ff;
+            border: 2px dashed #4361ee;
+            padding: 2rem;
+            text-align: center;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+        ul, ol { padding-left: 1.5rem; }
+        li { margin-bottom: 0.5rem; }
+    </style>
+</head>
+<body>
+    <h1>Rebrickable Star Schema Design</h1>
+
+    <h2>Entity Relationship Diagram</h2>
+    
+    <div class="mermaid-placeholder">
+        <p><strong>Mermaid ERD Diagram</strong></p>
+        <p><em>Note: View this in an environment that supports Mermaid rendering (e.g., Obsidian, GitHub, or a Mermaid live editor)</em></p>
+    </div>
+
+    <pre><code class="language-mermaid">erDiagram
+    fact_set_parts ||--o{ dim_set : set_key
+    fact_set_parts ||--o{ dim_part : part_key
+    fact_set_parts ||--o{ dim_color : color_key
+    fact_set_parts ||--o{ dim_date : date_key
+
+    dim_set {
+        int set_key PK
+        string set_num
+        string set_name
+        int release_year
+        int num_parts
+        string img_url
+        string theme_name
+        string theme_parent
+        string theme_root
+    }
+
+    dim_part {
+        int part_key PK
+        string part_num
+        string part_name
+        string category_name
+        string part_material
+    }
+
+    dim_color {
+        int color_key PK
+        int color_id
+        string color_name
+        string rgb_hex
+        boolean is_transparent
+    }
+
+    dim_date {
+        int date_key PK
+        int year
+        int decade
+        string decade_name
+        string era
+    }
+
+    fact_set_parts {
+        int set_key FK
+        int part_key FK
+        int color_key FK
+        int date_key FK
+        int quantity
+        boolean is_spare
+    }</code></pre>
+
+    <h2>Grain</h2>
+    <p><strong>One row per part-color combination per set</strong></p>
+    <p>Example: If set 75192-1 (Millennium Falcon) contains 15 white 2x4 bricks, that's one row with quantity=15.</p>
+
+    <h2>Source to Target Mapping</h2>
+
+    <h3>dim_color</h3>
+    <table>
+        <thead>
+            <tr><th>Target Column</th><th>Source</th><th>Transformation</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>color_key</td><td>Generated</td><td><code>monotonically_increasing_id()</code></td></tr>
+            <tr><td>color_id</td><td>colors.id</td><td>Direct</td></tr>
+            <tr><td>color_name</td><td>colors.name</td><td>Direct</td></tr>
+            <tr><td>rgb_hex</td><td>colors.rgb</td><td>Direct</td></tr>
+            <tr><td>is_transparent</td><td>colors.is_trans</td><td><code>"t"</code> → <code>True</code>, else <code>False</code></td></tr>
+        </tbody>
+    </table>
+
+    <h3>dim_part</h3>
+    <table>
+        <thead>
+            <tr><th>Target Column</th><th>Source</th><th>Transformation</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>part_key</td><td>Generated</td><td><code>monotonically_increasing_id()</code></td></tr>
+            <tr><td>part_num</td><td>parts.part_num</td><td>Direct</td></tr>
+            <tr><td>part_name</td><td>parts.name</td><td>Direct</td></tr>
+            <tr><td>category_name</td><td>part_categories.name</td><td>Joined via part_cat_id</td></tr>
+            <tr><td>part_material</td><td>parts.part_material</td><td>Direct</td></tr>
+        </tbody>
+    </table>
+
+    <h3>dim_date</h3>
+    <table>
+        <thead>
+            <tr><th>Target Column</th><th>Source</th><th>Transformation</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>date_key</td><td>sets.year</td><td>Direct (year = surrogate key)</td></tr>
+            <tr><td>year</td><td>sets.year</td><td>Direct</td></tr>
+            <tr><td>decade</td><td>Derived</td><td><code>floor(year / 10) * 10</code></td></tr>
+            <tr><td>decade_name</td><td>Derived</td><td><code>"1990s"</code>, <code>"2000s"</code>, etc.</td></tr>
+            <tr><td>era</td><td>Derived</td><td>Classification logic</td></tr>
+        </tbody>
+    </table>
+
+    <h3>dim_set (Flattened Theme Hierarchy)</h3>
+    <table>
+        <thead>
+            <tr><th>Target Column</th><th>Source</th><th>Transformation</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>set_key</td><td>Generated</td><td><code>monotonically_increasing_id()</code></td></tr>
+            <tr><td>set_num</td><td>sets.set_num</td><td>Direct (natural key)</td></tr>
+            <tr><td>set_name</td><td>sets.name</td><td>Direct</td></tr>
+            <tr><td>release_year</td><td>sets.year</td><td>Direct</td></tr>
+            <tr><td>num_parts</td><td>sets.num_parts</td><td>Direct</td></tr>
+            <tr><td>img_url</td><td>sets.img_url</td><td>Direct</td></tr>
+            <tr><td>theme_name</td><td>themes.name</td><td>Joined via theme_id (leaf)</td></tr>
+            <tr><td>theme_parent</td><td>themes.name</td><td>Self-join on parent_id</td></tr>
+            <tr><td>theme_root</td><td>themes.name</td><td>Recursive to root</td></tr>
+        </tbody>
+    </table>
+
+    <h3>fact_set_parts</h3>
+    <table>
+        <thead>
+            <tr><th>Target Column</th><th>Source</th><th>Transformation</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>set_key</td><td>dim_set</td><td>Lookup via set_num</td></tr>
+            <tr><td>part_key</td><td>dim_part</td><td>Lookup via part_num</td></tr>
+            <tr><td>color_key</td><td>dim_color</td><td>Lookup via color_id</td></tr>
+            <tr><td>date_key</td><td>dim_set.release_year</td><td>Direct</td></tr>
+            <tr><td>quantity</td><td>inventory_parts.quantity</td><td>Direct</td></tr>
+            <tr><td>is_spare</td><td>inventory_parts.is_spare</td><td><code>"t"</code> → <code>True</code>, else <code>False</code></td></tr>
+        </tbody>
+    </table>
+
+    <h2>Date Dimension: Era Classification</h2>
+    <table>
+        <thead>
+            <tr><th>Era</th><th>Years</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>Early</td><td>&lt; 1978</td><td>Pre-minifig era</td></tr>
+            <tr><td>Classic</td><td>1978-1989</td><td>Classic Space, Castle, Town</td></tr>
+            <tr><td>Pre-Licensed</td><td>1990-1998</td><td>Expanded themes, no licenses</td></tr>
+            <tr><td>Licensed Era</td><td>1999-2009</td><td>Star Wars, Harry Potter begin</td></tr>
+            <tr><td>Modern</td><td>2010+</td><td>UCS sets, complex builds</td></tr>
+        </tbody>
+    </table>
+
+    <h2>Sample Analytical Queries</h2>
+
+    <h3>Top colors by total parts</h3>
+    <pre><code class="language-sql">SELECT c.color_name, SUM(f.quantity) as total
+FROM fact_set_parts f
+JOIN dim_color c ON f.color_key = c.color_key
+GROUP BY c.color_name
+ORDER BY total DESC</code></pre>
+
+    <h3>Set complexity by decade</h3>
+    <pre><code class="language-sql">SELECT d.decade_name, AVG(s.num_parts) as avg_parts
+FROM dim_set s
+JOIN dim_date d ON s.release_year = d.year
+GROUP BY d.decade_name, d.decade
+ORDER BY d.decade</code></pre>
+
+    <h3>Spare parts ratio by theme</h3>
+    <pre><code class="language-sql">SELECT s.theme_root,
+       SUM(CASE WHEN f.is_spare THEN f.quantity ELSE 0 END) * 100.0 / SUM(f.quantity) as spare_pct
+FROM fact_set_parts f
+JOIN dim_set s ON f.set_key = s.set_key
+GROUP BY s.theme_root</code></pre>
+
+    <h2>DAX Measures (for Semantic Model)</h2>
+    <pre><code class="language-dax">Total Parts = SUM(fact_set_parts[quantity])
+
+Spare Parts = CALCULATE(SUM(fact_set_parts[quantity]), fact_set_parts[is_spare] = TRUE)
+
+Spare Parts % = DIVIDE([Spare Parts], [Total Parts], 0)
+
+Distinct Colors = DISTINCTCOUNT(fact_set_parts[color_key])
+
+Avg Parts per Set = AVERAGEX(VALUES(dim_set[set_key]), RELATED(dim_set[num_parts]))</code></pre>
+
+    <h2>Liquid Clustering</h2>
+    <p>Fact table clustered by <code>(date_key, set_key)</code> for optimal performance on:</p>
+    <ul>
+        <li>Time-based filtering (decade, era analysis)</li>
+        <li>Set-based analysis (drill into specific sets)</li>
+    </ul>
+</body>
+</html>
